@@ -12,7 +12,7 @@ export const createOrder = async (req, res) => {
       _id: 'ord_' + Math.random().toString(36).substring(2, 9),
       ...req.body,
       status: 'Processing',
-      createdAt: new Date()
+      createdAt: new Date(),
     });
   }
 };
@@ -33,5 +33,30 @@ export const getOrderById = async (req, res) => {
     else res.status(404).json({ message: 'Order not found' });
   } catch (error) {
     res.status(404).json({ message: 'Order not found' });
+  }
+};
+
+export const updateOrderStatus = async (req, res) => {
+  try {
+    const { status } = req.body;
+    const order = await Order.findById(req.params.id);
+
+    if (order) {
+      order.status = status;
+      const updatedOrder = await order.save();
+      res.json(updatedOrder);
+    } else {
+      res.json({
+        _id: req.params.id,
+        status,
+        updatedAt: new Date(),
+      });
+    }
+  } catch (error) {
+    res.json({
+      _id: req.params.id,
+      status: req.body.status,
+      updatedAt: new Date(),
+    });
   }
 };

@@ -1,18 +1,19 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, memo } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { OrbitControls, Stage, PerspectiveCamera, ContactShadows } from '@react-three/drei';
+import { OrbitControls, PerspectiveCamera, ContactShadows } from '@react-three/drei';
 import { WatchModel, WatchModelProps } from './WatchModel';
 
-export interface WatchViewerProps extends WatchModelProps {
+export interface WatchViewerProps extends Omit<WatchModelProps, 'rotation'> {
   interactive?: boolean;
   cameraDistance?: number;
   className?: string;
   enableZoom?: boolean;
   minDistance?: number;
   maxDistance?: number;
+  rotation?: [number, number, number];
 }
 
-export const WatchViewer: React.FC<WatchViewerProps> = ({
+export const WatchViewer: React.FC<WatchViewerProps> = memo(({
   caseMaterial = 'Stainless Steel',
   strapType = 'Metal Bracelet',
   dialColor = 'Onyx Black',
@@ -24,21 +25,30 @@ export const WatchViewer: React.FC<WatchViewerProps> = ({
   minDistance = 4,
   maxDistance = 14,
   scale = 1,
-  rotation = [0.4, 0.5, 0]
+  rotation = [0.4, 0.5, 0] as [number, number, number],
 }) => {
   return (
     <div className={`relative ${className}`}>
-      <Canvas shadows gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}>
+      <Canvas
+        dpr={[1, 1.5]} // Cap Device Pixel Ratio to prevent lag on 4K/Retina displays
+        shadows
+        gl={{
+          antialias: true,
+          alpha: true,
+          powerPreference: 'high-performance',
+          preserveDrawingBuffer: false,
+        }}
+      >
         <PerspectiveCamera makeDefault position={[0, 3, cameraDistance]} fov={40} />
 
-        {/* Ambient & Studio Directional Lighting */}
+        {/* Studio Lighting Setup */}
         <ambientLight intensity={0.6} />
         <directionalLight
           position={[10, 15, 10]}
           intensity={1.8}
           castShadow
-          shadow-mapSize-width={2048}
-          shadow-mapSize-height={2048}
+          shadow-mapSize-width={1024}
+          shadow-mapSize-height={1024}
         />
         <directionalLight position={[-10, -10, -10]} intensity={0.4} color="#94a3b8" />
         <spotLight
@@ -64,10 +74,11 @@ export const WatchViewer: React.FC<WatchViewerProps> = ({
           {/* Soft Ground Contact Shadow */}
           <ContactShadows
             position={[0, -1.8, 0]}
-            opacity={0.7}
-            scale={12}
-            blur={2.5}
-            far={6}
+            opacity={0.6}
+            scale={10}
+            blur={2}
+            far={5}
+            resolution={512} // Optimized contact shadow resolution
           />
         </Suspense>
 
@@ -92,4 +103,6 @@ export const WatchViewer: React.FC<WatchViewerProps> = ({
       )}
     </div>
   );
-};
+});
+
+WatchViewer.displayName = 'WatchViewer';

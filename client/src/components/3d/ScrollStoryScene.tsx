@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, memo } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { PerspectiveCamera, ContactShadows } from '@react-three/drei';
 import * as THREE from 'three';
@@ -8,54 +8,51 @@ import { WatchModel } from './WatchModel';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const AnimatedStoryWatch: React.FC<{ progress: number }> = ({ progress }) => {
-  const groupRef = useRef<THREE.Group>(null);
-  const cameraRef = useRef<THREE.PerspectiveCamera>(null);
+interface AnimatedStoryWatchProps {
+  progressRef: React.MutableRefObject<number>;
+}
 
-  useFrame(() => {
+/**
+ * Scroll Story 3D Watch Model with Ref-based zero-jank animation loop
+ */
+const AnimatedStoryWatch: React.FC<AnimatedStoryWatchProps> = memo(({ progressRef }) => {
+  const groupRef = useRef<THREE.Group>(null);
+
+  useFrame((_, delta) => {
     if (!groupRef.current) return;
 
-    // Interpolate rotation and position based on scroll progress (0 to 1)
-    // Section 1 (0.0 - 0.2): Floating upright
-    // Section 2 (0.2 - 0.4): Moving closer
-    // Section 3 (0.4 - 0.6): Zooming into face & mechanism
-    // Section 4 (0.6 - 0.8): 90-degree rotate showing side profile & crown
-    // Section 5 (0.8 - 1.0): Full 360 rotation & returning to center
+    const progress = progressRef.current;
+    const clampedDelta = Math.min(delta, 0.1);
 
     let targetRotY = progress * Math.PI * 2.5;
     let targetRotX = 0.3;
     let targetRotZ = 0;
     let targetPosZ = 0;
-    let targetPosY = 0;
 
     if (progress <= 0.25) {
-      // Stage 1
       targetRotX = 0.2 + progress * 0.4;
       targetPosZ = 0;
     } else if (progress <= 0.5) {
-      // Stage 2 & 3: Close up dial zoom
       const p = (progress - 0.25) / 0.25;
       targetRotX = 0.1;
-      targetPosZ = p * 2.5; // Move watch closer to camera
+      targetPosZ = p * 2.5;
     } else if (progress <= 0.75) {
-      // Stage 4: Side profile crown view
       const p = (progress - 0.5) / 0.25;
       targetRotX = 0.1;
       targetRotY = Math.PI * 0.5 + p * 0.2;
       targetRotZ = p * 0.3;
       targetPosZ = 1.8 - p * 0.5;
     } else {
-      // Stage 5: Returning to majestic full reveal
       const p = (progress - 0.75) / 0.25;
       targetRotX = 0.3 - p * 0.1;
       targetRotY = Math.PI * 2 + p * Math.PI * 0.5;
       targetPosZ = 0;
     }
 
-    groupRef.current.rotation.x = THREE.MathUtils.lerp(groupRef.current.rotation.x, targetRotX, 0.1);
-    groupRef.current.rotation.y = THREE.MathUtils.lerp(groupRef.current.rotation.y, targetRotY, 0.1);
-    groupRef.current.rotation.z = THREE.MathUtils.lerp(groupRef.current.rotation.z, targetRotZ, 0.1);
-    groupRef.current.position.z = THREE.MathUtils.lerp(groupRef.current.position.z, targetPosZ, 0.1);
+    groupRef.current.rotation.x = THREE.MathUtils.damp(groupRef.current.rotation.x, targetRotX, 4, clampedDelta);
+    groupRef.current.rotation.y = THREE.MathUtils.damp(groupRef.current.rotation.y, targetRotY, 4, clampedDelta);
+    groupRef.current.rotation.z = THREE.MathUtils.damp(groupRef.current.rotation.z, targetRotZ, 4, clampedDelta);
+    groupRef.current.position.z = THREE.MathUtils.damp(groupRef.current.position.z, targetPosZ, 4, clampedDelta);
   });
 
   return (
@@ -68,10 +65,13 @@ const AnimatedStoryWatch: React.FC<{ progress: number }> = ({ progress }) => {
       />
     </group>
   );
-};
+});
 
-export const ScrollStoryScene: React.FC = () => {
+AnimatedStoryWatch.displayName = 'AnimatedStoryWatch';
+
+export const ScrollStoryScene: React.FC = memo(() => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const progressRef = useRef<number>(0);
   const [scrollProgress, setScrollProgress] = useState(0);
 
   useEffect(() => {
@@ -84,8 +84,10 @@ export const ScrollStoryScene: React.FC = () => {
         end: 'bottom bottom',
         scrub: 0.5,
         onUpdate: (self) => {
-          setScrollProgress(self.progress);
-        }
+          progressRef.current = self.progress;
+          // Step progress for text transitions to minimize React state changes
+          setScrollProgress(Math.round(self.progress * 100) / 100);
+        },
       });
     }, containerRef);
 
@@ -96,23 +98,23 @@ export const ScrollStoryScene: React.FC = () => {
     {
       title: 'CRAFTED WITHOUT COMPROMISE',
       subtitle: 'Forged from Grade-5 aerospace titanium and sapphire crystal.',
-      range: [0.15, 0.35]
+      range: [0.15, 0.35],
     },
     {
       title: 'PRECISION IN EVERY DETAIL',
       subtitle: 'In-house automatic movement oscillating at 28,800 vibrations per hour.',
-      range: [0.38, 0.58]
+      range: [0.38, 0.58],
     },
     {
       title: 'ENGINEERED FOR PERFORMANCE',
       subtitle: 'Water resistant to 300 meters with anti-magnetic Faraday shielding.',
-      range: [0.61, 0.81]
+      range: [0.61, 0.81],
     },
     {
       title: 'YOUR TIME. YOUR SIGNATURE.',
       subtitle: 'Designed for visionary leaders who define their own era.',
-      range: [0.84, 0.99]
-    }
+      range: [0.84, 0.99],
+    },
   ];
 
   return (
@@ -120,16 +122,31 @@ export const ScrollStoryScene: React.FC = () => {
       {/* Sticky 3D Canvas Viewport */}
       <div className="sticky top-0 w-full h-screen overflow-hidden flex items-center justify-center">
         <div className="absolute inset-0 z-0">
-          <Canvas shadows gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}>
+          <Canvas
+            dpr={[1, 1.5]}
+            shadows
+            gl={{
+              antialias: true,
+              alpha: true,
+              powerPreference: 'high-performance',
+              preserveDrawingBuffer: false,
+            }}
+          >
             <PerspectiveCamera makeDefault position={[0, 1, 7]} fov={42} />
             <ambientLight intensity={0.6} />
-            <directionalLight position={[10, 15, 10]} intensity={2.2} castShadow />
+            <directionalLight
+              position={[10, 15, 10]}
+              intensity={2.2}
+              castShadow
+              shadow-mapSize-width={1024}
+              shadow-mapSize-height={1024}
+            />
             <directionalLight position={[-10, -10, -10]} intensity={0.4} color="#94a3b8" />
             <spotLight position={[0, 8, 2]} intensity={1.5} color="#d4af37" angle={0.5} penumbra={0.7} />
 
-            <AnimatedStoryWatch progress={scrollProgress} />
+            <AnimatedStoryWatch progressRef={progressRef} />
 
-            <ContactShadows position={[0, -2.0, 0]} opacity={0.6} scale={10} blur={2.5} far={5} />
+            <ContactShadows position={[0, -2.0, 0]} opacity={0.6} scale={10} blur={2.5} far={5} resolution={512} />
           </Canvas>
         </div>
 
@@ -174,4 +191,6 @@ export const ScrollStoryScene: React.FC = () => {
       </div>
     </div>
   );
-};
+});
+
+ScrollStoryScene.displayName = 'ScrollStoryScene';
