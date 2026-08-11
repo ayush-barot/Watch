@@ -3,7 +3,7 @@ import { WatchProduct } from '../types';
 export const INITIAL_PRODUCTS: WatchProduct[] = [
   {
     id: 'w1',
-    name: 'AURELIS X1',
+    name: 'AURELIS X1 Executive',
     slug: 'aurelis-x1',
     brand: 'AURELIS',
     price: 1899,
@@ -13,7 +13,7 @@ export const INITIAL_PRODUCTS: WatchProduct[] = [
     materials: ['Stainless Steel', 'Sapphire Glass', 'Leather'],
     images: [
       'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1547996160-81dfa63595aa?auto=format&fit=crop&w=1200&q=80'
+      'https://images.unsplash.com/photo-1547996160-81dfa63595aa?auto=format&fit=crop&w=1200&q=80',
     ],
     model3D: '/models/watches/aurelis-x1.glb',
     specifications: {
@@ -23,21 +23,21 @@ export const INITIAL_PRODUCTS: WatchProduct[] = [
       movement: 'Caliber A-9000 Automatic',
       powerReserve: '72 Hours',
       crystal: 'Double Anti-Reflective Sapphire',
-      strapWidth: '20mm'
+      strapWidth: '20mm',
     },
     features: [
       '316L Surgical Stainless Steel Casing',
       'Anti-Magnetic Shielding up to 15,000 Gauss',
       'Super-LumiNova® C3 Luminous Indices',
-      'Transparent Exhibition Sapphire Case Back'
+      'Transparent Exhibition Sapphire Case Back',
     ],
     stock: 12,
     featured: true,
-    bestseller: true
+    bestseller: true,
   },
   {
     id: 'w2',
-    name: 'AURELIS X2 Stealth',
+    name: 'AURELIS X2 Stealth DLC',
     slug: 'aurelis-x2',
     brand: 'AURELIS',
     price: 2450,
@@ -47,7 +47,7 @@ export const INITIAL_PRODUCTS: WatchProduct[] = [
     materials: ['Titanium', 'Rubber', 'Black DLC'],
     images: [
       'https://images.unsplash.com/photo-1542496658-e33a6d0d50f6?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=1200&q=80'
+      'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=1200&q=80',
     ],
     model3D: '/models/watches/aurelis-x2.glb',
     specifications: {
@@ -57,17 +57,17 @@ export const INITIAL_PRODUCTS: WatchProduct[] = [
       movement: 'Caliber A-9200 Tactical Automatic',
       powerReserve: '80 Hours',
       crystal: 'Scratch-Proof Sapphire',
-      strapWidth: '22mm'
+      strapWidth: '22mm',
     },
     features: [
       'Grade 5 Diamond-Like Carbon Titanium',
       'Helium Escape Valve for Sub-Surface Diving',
       'Unidirectional 120-Click Ceramic Bezel',
-      'High-Density Vulcanized Rubber Tactical Strap'
+      'High-Density Vulcanized Rubber Tactical Strap',
     ],
     stock: 8,
     featured: true,
-    bestseller: false
+    bestseller: false,
   },
   {
     id: 'w3',
@@ -81,7 +81,7 @@ export const INITIAL_PRODUCTS: WatchProduct[] = [
     materials: ['Rose Gold', 'Alligator Leather', 'Sapphire Glass'],
     images: [
       'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=1200&q=80'
+      'https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=1200&q=80',
     ],
     model3D: '/models/watches/aurelis-chronograph.glb',
     specifications: {
@@ -91,17 +91,17 @@ export const INITIAL_PRODUCTS: WatchProduct[] = [
       movement: 'Caliber A-8500 High-Beat Chronograph',
       powerReserve: '60 Hours',
       crystal: 'Domed Sapphire Crystal',
-      strapWidth: '20mm'
+      strapWidth: '20mm',
     },
     features: [
       '18k Rose Gold Plated Bezel Architecture',
       'Column-Wheel Precision Chronograph Mechanism',
       'Internal Tachymeter Scale Ring',
-      'Hand-Stitched Italian Alligator Grain Leather'
+      'Hand-Stitched Italian Alligator Grain Leather',
     ],
     stock: 5,
     featured: true,
-    bestseller: true
+    bestseller: true,
   },
   {
     id: 'w4',
@@ -115,7 +115,7 @@ export const INITIAL_PRODUCTS: WatchProduct[] = [
     materials: ['Ceramic', 'Stainless Steel', 'Leather'],
     images: [
       'https://images.unsplash.com/photo-1539185441755-769473a23570?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=1200&q=80'
+      'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=1200&q=80',
     ],
     model3D: '/models/watches/aurelis-eclipse.glb',
     specifications: {
@@ -125,17 +125,17 @@ export const INITIAL_PRODUCTS: WatchProduct[] = [
       movement: 'Caliber A-7700 Astronomical Automatic',
       powerReserve: '68 Hours',
       crystal: 'Sapphire Crystal with Anti-Reflective Coating',
-      strapWidth: '20mm'
+      strapWidth: '20mm',
     },
     features: [
       'Aventurine Glass Moonphase Disk',
       'Sunray Guilloché Engraved Dial',
       'Black Mirror-Polished Ceramic Bezel',
-      'Butterfly Deployant Clasp Strap'
+      'Butterfly Deployant Clasp Strap',
     ],
     stock: 10,
     featured: false,
-    bestseller: false
+    bestseller: false,
   },
   {
     id: 'w5',
@@ -149,7 +149,7 @@ export const INITIAL_PRODUCTS: WatchProduct[] = [
     materials: ['Titanium', 'Sapphire Glass', 'Carbon Fiber'],
     images: [
       'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=80'
+      'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=80',
     ],
     model3D: '/models/watches/aurelis-titan.glb',
     specifications: {
@@ -159,17 +159,17 @@ export const INITIAL_PRODUCTS: WatchProduct[] = [
       movement: 'Caliber A-1000 Tourbillon Hand-Wound',
       powerReserve: '96 Hours',
       crystal: 'Full Sapphire Front & Rear Box Crystal',
-      strapWidth: '22mm'
+      strapWidth: '22mm',
     },
     features: [
       'Fully Skeletonized Openwork Movement',
       'Single-Axis 60-Second Rotating Tourbillon Cage',
       'Titanium Bridge & Plate Architecture',
-      'Integrated Mesh Titanium Bracelet'
+      'Integrated Mesh Titanium Bracelet',
     ],
     stock: 3,
     featured: true,
-    bestseller: true
+    bestseller: true,
   },
   {
     id: 'w6',
@@ -183,7 +183,7 @@ export const INITIAL_PRODUCTS: WatchProduct[] = [
     materials: ['Rose Gold', 'Leather', 'Sapphire Glass'],
     images: [
       'https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=80'
+      'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=80',
     ],
     model3D: '/models/watches/aurelis-heritage.glb',
     specifications: {
@@ -193,16 +193,84 @@ export const INITIAL_PRODUCTS: WatchProduct[] = [
       movement: 'Caliber A-6800 Heritage Automatic',
       powerReserve: '50 Hours',
       crystal: 'Vintage Box-Curved Sapphire',
-      strapWidth: '19mm'
+      strapWidth: '19mm',
     },
     features: [
       'Fluted 18k Yellow Gold Bezel Ring',
       'Champagne Sunburst Dial with Applied Markers',
       'Cognac Italian Hand-Stitched Calfskin Strap',
-      'Vintage Curved Box Sapphire Crystal'
+      'Vintage Curved Box Sapphire Crystal',
     ],
     stock: 14,
     featured: false,
-    bestseller: true
-  }
+    bestseller: true,
+  },
+  {
+    id: 'w7',
+    name: 'AURELIS Abyss Diver Gold Edition',
+    slug: 'aurelis-abyss-diver',
+    brand: 'AURELIS',
+    price: 3600,
+    description: 'Professional 300m deep diver forged in 18k yellow gold casing with a deep ocean blue dial and luminescent ceramic rotating bezel.',
+    category: 'Sport',
+    colors: ['Ocean Blue', 'Yellow Gold'],
+    materials: ['Rose Gold', 'Ceramic', 'Rubber'],
+    images: [
+      'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1542496658-e33a6d0d50f6?auto=format&fit=crop&w=1200&q=80',
+    ],
+    model3D: '/models/watches/aurelis-abyss-diver.glb',
+    specifications: {
+      caseDiameter: '42mm',
+      caseThickness: '12.5mm',
+      waterResistance: '300m / 30 ATM',
+      movement: 'Caliber A-9300 Ocean Master Automatic',
+      powerReserve: '75 Hours',
+      crystal: 'Scratch-Proof Sapphire',
+      strapWidth: '22mm',
+    },
+    features: [
+      '18k Yellow Gold Case & Bezel Accents',
+      'Ceramic Unidirectional Rotating Bezel',
+      'Super-LumiNova BGW9 Deep Blue Glow',
+      'Integrated High-Flex Blue Rubber Strap',
+    ],
+    stock: 6,
+    featured: true,
+    bestseller: false,
+  },
+  {
+    id: 'w8',
+    name: 'AURELIS Royal Perpetual Complication',
+    slug: 'aurelis-royal-perpetual',
+    brand: 'AURELIS',
+    price: 5900,
+    description: 'High-complication automatic featuring perpetual calendar indicators (day, date, month, leap year) crafted in mirror-polished 18k Rose Gold.',
+    category: 'Executive',
+    colors: ['Rose Gold', 'Ivory White'],
+    materials: ['Rose Gold', 'Alligator Leather', 'Sapphire Glass'],
+    images: [
+      'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=1200&q=80',
+    ],
+    model3D: '/models/watches/aurelis-royal-perpetual.glb',
+    specifications: {
+      caseDiameter: '41.5mm',
+      caseThickness: '11.2mm',
+      waterResistance: '50m / 5 ATM',
+      movement: 'Caliber A-9900 Perpetual Calendar Automatic',
+      powerReserve: '100 Hours',
+      crystal: 'Double Sapphire Glass Front & Back',
+      strapWidth: '20mm',
+    },
+    features: [
+      'Full Perpetual Calendar Mechanism (Day, Date, Month, Leap Year)',
+      '18k Solid Rose Gold Polished Case',
+      'Guilloché Clous de Paris Dial Pattern',
+      'Hand-Stitched Matte Black Alligator Strap',
+    ],
+    stock: 2,
+    featured: true,
+    bestseller: true,
+  },
 ];

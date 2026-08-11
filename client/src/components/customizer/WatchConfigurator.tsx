@@ -1,21 +1,23 @@
 import React, { useState } from 'react';
-import { ShoppingBag, Sparkles, Check, RefreshCw } from 'lucide-react';
+import { ShoppingBag, Sparkles, Check, RefreshCw, Watch } from 'lucide-react';
 import { WatchViewer } from '../3d/WatchViewer';
 import { useCart } from '../../context/CartContext';
 import { CustomizationOptions, WatchProduct } from '../../types';
+import { INITIAL_PRODUCTS } from '../../data/initialProducts';
 
 export const WatchConfigurator: React.FC = () => {
   const { addToCart } = useCart();
+  const [selectedWatch, setSelectedWatch] = useState<WatchProduct>(INITIAL_PRODUCTS[0]);
 
   const [options, setOptions] = useState<CustomizationOptions>({
     caseMaterial: 'Stainless Steel',
     strap: 'Metal Bracelet',
-    dialColor: 'Onyx Black'
+    dialColor: 'Onyx Black',
   });
 
   // Material Surcharge Calculations
   const calculatePrice = () => {
-    let base = 1899;
+    let base = selectedWatch.price;
     if (options.caseMaterial === 'Titanium') base += 200;
     if (options.caseMaterial === 'Rose Gold') base += 400;
     if (options.caseMaterial === 'Black DLC') base += 150;
@@ -27,30 +29,22 @@ export const WatchConfigurator: React.FC = () => {
 
   const handleAddToCart = () => {
     const customWatchProduct: WatchProduct = {
-      id: `custom_${Date.now()}`,
-      name: `AURELIS Custom Bespoke (${options.caseMaterial})`,
-      slug: `custom-${options.caseMaterial.toLowerCase().replace(' ', '-')}`,
+      id: `custom_${selectedWatch.id}_${Date.now()}`,
+      name: `${selectedWatch.name} Bespoke (${options.caseMaterial})`,
+      slug: `${selectedWatch.slug}-custom`,
       brand: 'AURELIS Studio',
       price: totalPrice,
-      description: `Bespoke custom watch configured with ${options.caseMaterial} case, ${options.strap} strap, and ${options.dialColor} dial.`,
-      category: 'Executive',
+      description: `Bespoke custom ${selectedWatch.name} configured with ${options.caseMaterial} case, ${options.strap} strap, and ${options.dialColor} dial.`,
+      category: selectedWatch.category,
       colors: [options.dialColor],
       materials: [options.caseMaterial, options.strap],
-      images: ['https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=80'],
-      model3D: '/models/watches/aurelis-x1.glb',
-      specifications: {
-        caseDiameter: '41mm',
-        caseThickness: '10.5mm',
-        waterResistance: '100m / 10 ATM',
-        movement: 'In-House Caliber A-9000 Automatic',
-        powerReserve: '72 Hours',
-        crystal: 'Anti-Reflective Sapphire',
-        strapWidth: '20mm'
-      },
-      features: ['Bespoke Custom Configuration', 'Hand-Assembled in Switzerland', '5-Year Warranty'],
+      images: selectedWatch.images,
+      model3D: selectedWatch.model3D,
+      specifications: selectedWatch.specifications,
+      features: [...selectedWatch.features, 'Bespoke Custom Configuration'],
       stock: 1,
       featured: false,
-      bestseller: false
+      bestseller: false,
     };
 
     addToCart(customWatchProduct, 1, options, totalPrice);
@@ -60,7 +54,7 @@ export const WatchConfigurator: React.FC = () => {
     setOptions({
       caseMaterial: 'Stainless Steel',
       strap: 'Metal Bracelet',
-      dialColor: 'Onyx Black'
+      dialColor: 'Onyx Black',
     });
   };
 
@@ -68,21 +62,21 @@ export const WatchConfigurator: React.FC = () => {
     { name: 'Stainless Steel', color: '#e2e8f0', price: 0 },
     { name: 'Titanium', color: '#64748b', price: 200 },
     { name: 'Rose Gold', color: '#e5c158', price: 400 },
-    { name: 'Black DLC', color: '#1e293b', price: 150 }
+    { name: 'Black DLC', color: '#1e293b', price: 150 },
   ];
 
   const straps = [
     { name: 'Metal Bracelet', label: 'Matching Bracelet', price: 150 },
     { name: 'Black Leather', label: 'Fine Italian Leather', price: 0 },
     { name: 'Brown Leather', label: 'Cognac Leather', price: 0 },
-    { name: 'Rubber', label: 'Tactical Vulcanized Rubber', price: 0 }
+    { name: 'Rubber', label: 'Tactical Vulcanized Rubber', price: 0 },
   ];
 
   const dialColors = [
     { name: 'Onyx Black', hex: '#090a0f' },
     { name: 'Sunburst Silver', hex: '#cbd5e1' },
     { name: 'Midnight Blue', hex: '#0b192c' },
-    { name: 'Emerald Green', hex: '#064e3b' }
+    { name: 'Emerald Green', hex: '#064e3b' },
   ];
 
   return (
@@ -106,7 +100,7 @@ export const WatchConfigurator: React.FC = () => {
               className="text-xs uppercase tracking-wider text-gray-400 hover:text-white flex items-center space-x-1.5 px-3 py-2 rounded-full border border-white/10 hover:border-white/20 transition-colors"
             >
               <RefreshCw className="w-3.5 h-3.5" />
-              <span>Reset Configuration</span>
+              <span>Reset Options</span>
             </button>
 
             <div className="text-right">
@@ -116,6 +110,27 @@ export const WatchConfigurator: React.FC = () => {
               </span>
             </div>
           </div>
+        </div>
+
+        {/* Model Switcher Bar */}
+        <div className="mb-8 bg-zinc-900/60 p-4 rounded-2xl border border-white/10 backdrop-blur-md overflow-x-auto flex items-center space-x-3 scrollbar-none">
+          <span className="text-xs text-gray-400 font-mono uppercase tracking-wider flex items-center space-x-1 pr-3 border-r border-white/10 flex-shrink-0">
+            <Watch className="w-4 h-4 text-amber-400" />
+            <span>Select Model:</span>
+          </span>
+          {INITIAL_PRODUCTS.map((watch) => (
+            <button
+              key={watch.id}
+              onClick={() => setSelectedWatch(watch)}
+              className={`px-4 py-2 rounded-xl text-xs font-medium uppercase tracking-wider whitespace-nowrap transition-all flex items-center space-x-2 ${
+                selectedWatch.id === watch.id
+                  ? 'bg-amber-500 text-black shadow-lg shadow-amber-500/20'
+                  : 'bg-white/5 text-gray-400 hover:text-white hover:bg-white/10'
+              }`}
+            >
+              <span>{watch.name}</span>
+            </button>
+          ))}
         </div>
 
         {/* Main Grid: Left 3D Canvas, Right Control Options */}
@@ -135,6 +150,19 @@ export const WatchConfigurator: React.FC = () => {
 
           {/* Right Control Panels */}
           <div className="lg:col-span-5 space-y-8 bg-zinc-900/40 p-8 rounded-3xl border border-white/10 backdrop-blur-md">
+            {/* Selected Model Details Banner */}
+            <div className="bg-zinc-950/80 p-4 rounded-2xl border border-white/10">
+              <span className="text-[10px] text-amber-400 font-mono uppercase tracking-widest block">
+                Base Model • {selectedWatch.category}
+              </span>
+              <h3 className="text-base font-semibold text-white uppercase tracking-wider mt-0.5">
+                {selectedWatch.name}
+              </h3>
+              <p className="text-xs text-gray-400 font-light mt-1 line-clamp-2">
+                {selectedWatch.description}
+              </p>
+            </div>
+
             {/* 1. Case Material Selector */}
             <div className="space-y-4">
               <h3 className="text-xs uppercase tracking-[0.2em] font-semibold text-gray-300 flex items-center justify-between">
