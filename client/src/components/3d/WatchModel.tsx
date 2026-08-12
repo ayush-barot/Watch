@@ -14,7 +14,9 @@ export interface WatchModelProps {
 
 /**
  * High-Performance Zero-Jank 60FPS 3D Watch Component
- * Uses geometry/material memoization and imperative Ref animation loops.
+ * - Eliminates React state re-renders inside useFrame by using direct Ref mutations.
+ * - Pre-computes geometries, transforms, and materials via useMemo.
+ * - Optimized for smooth 60 FPS rendering on high-DPI displays.
  */
 export const WatchModel: React.FC<WatchModelProps> = ({
   caseMaterial = 'Stainless Steel',
@@ -29,15 +31,15 @@ export const WatchModel: React.FC<WatchModelProps> = ({
   const minuteHandRef = useRef<THREE.Mesh>(null);
   const hourHandRef = useRef<THREE.Mesh>(null);
 
-  // 1. Memoize Materials to prevent allocations on re-renders
+  // 1. Memoize Material Configs to prevent object creation during re-renders
   const caseMatConfig = useMemo(() => {
     switch (caseMaterial) {
       case 'Titanium':
-        return { color: '#64748b', metalness: 0.85, roughness: 0.35 };
+        return { color: '#64748b', metalness: 0.88, roughness: 0.35 };
       case 'Rose Gold':
-        return { color: '#e5c158', metalness: 0.9, roughness: 0.18 };
+        return { color: '#e5c158', metalness: 0.92, roughness: 0.16 };
       case 'Black DLC':
-        return { color: '#1e293b', metalness: 0.8, roughness: 0.25 };
+        return { color: '#1e293b', metalness: 0.85, roughness: 0.22 };
       case 'Stainless Steel':
       default:
         return { color: '#e2e8f0', metalness: 0.95, roughness: 0.12 };
@@ -72,7 +74,7 @@ export const WatchModel: React.FC<WatchModelProps> = ({
     }
   }, [dialColor]);
 
-  // 2. Shared Geometries Memoization
+  // 2. Shared Geometries Memoization (Instantiated Once)
   const geometries = useMemo(() => {
     return {
       caseOuter: new THREE.CylinderGeometry(2.0, 2.05, 0.45, 48),
@@ -95,7 +97,7 @@ export const WatchModel: React.FC<WatchModelProps> = ({
     };
   }, []);
 
-  // 3. Shared Materials Instantiation
+  // 3. Materials Memoization
   const materials = useMemo(() => {
     return {
       case: new THREE.MeshStandardMaterial({
@@ -153,14 +155,13 @@ export const WatchModel: React.FC<WatchModelProps> = ({
 
   // 5. Zero-Allocation Delta Time Frame Loop for smooth 60 FPS
   useFrame((state, delta) => {
-    // Clamp delta time to prevent large jumps on tab switch
     const clampedDelta = Math.min(delta, 0.1);
 
     if (groupRef.current && autoRotate) {
       groupRef.current.rotation.y += clampedDelta * 0.4;
     }
 
-    // Smooth clock calculations without Date allocation
+    // Imperative hand rotation update without triggering React state re-renders
     const time = state.clock.getElapsedTime();
     const secs = time % 60;
     const mins = (time / 60) % 60;
@@ -262,3 +263,4 @@ export const WatchModel: React.FC<WatchModelProps> = ({
     </group>
   );
 };
+

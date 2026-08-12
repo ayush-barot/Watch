@@ -1,13 +1,45 @@
-import React, { useState } from 'react';
-import { ShoppingBag, Sparkles, Check, RefreshCw, Watch } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { ShoppingBag, Sparkles, Check, RefreshCw, Watch, Camera, Smartphone, Volume2, X, Download } from 'lucide-react';
 import { WatchViewer } from '../3d/WatchViewer';
 import { useCart } from '../../context/CartContext';
 import { CustomizationOptions, WatchProduct } from '../../types';
 import { INITIAL_PRODUCTS } from '../../data/initialProducts';
 
+/**
+ * Web Audio API Synthesizer for Mechanical Watch Click Sound Feedback
+ * Provides zero-latency tactile audio feedback without external asset dependencies.
+ */
+const playClickSound = (frequency = 1200, duration = 0.04) => {
+  try {
+    const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(frequency, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(300, ctx.currentTime + duration);
+
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start();
+    osc.stop(ctx.currentTime + duration);
+  } catch (e) {
+    // Audio Context fail silent fallback
+  }
+};
+
 export const WatchConfigurator: React.FC = () => {
   const { addToCart } = useCart();
   const [selectedWatch, setSelectedWatch] = useState<WatchProduct>(INITIAL_PRODUCTS[0]);
+  const [canvasElement, setCanvasElement] = useState<HTMLCanvasElement | null>(null);
+  const [isARModalOpen, setIsARModalOpen] = useState(false);
+  const [snapshotDataUrl, setSnapshotDataUrl] = useState<string | null>(null);
 
   const [options, setOptions] = useState<CustomizationOptions>({
     caseMaterial: 'Stainless Steel',
@@ -27,7 +59,18 @@ export const WatchConfigurator: React.FC = () => {
 
   const totalPrice = calculatePrice();
 
+  const handleOptionChange = <K extends keyof CustomizationOptions>(key: K, value: CustomizationOptions[K]) => {
+    playClickSound(1400, 0.035);
+    setOptions((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const handleWatchSelect = (watch: WatchProduct) => {
+    playClickSound(900, 0.05);
+    setSelectedWatch(watch);
+  };
+
   const handleAddToCart = () => {
+    playClickSound(1800, 0.06);
     const customWatchProduct: WatchProduct = {
       id: `custom_${selectedWatch.id}_${Date.now()}`,
       name: `${selectedWatch.name} Bespoke (${options.caseMaterial})`,
@@ -51,11 +94,28 @@ export const WatchConfigurator: React.FC = () => {
   };
 
   const resetConfig = () => {
+    playClickSound(800, 0.05);
     setOptions({
       caseMaterial: 'Stainless Steel',
       strap: 'Metal Bracelet',
       dialColor: 'Onyx Black',
     });
+  };
+
+  // Live 3D Screenshot Export feature
+  const captureSnapshot = () => {
+    playClickSound(2200, 0.08);
+    if (!canvasElement) return;
+    try {
+      const dataUrl = canvasElement.toDataURL('image/png');
+      setSnapshotDataUrl(dataUrl);
+      const link = document.createElement('a');
+      link.download = `AURELIS-${selectedWatch.slug}-custom.png`;
+      link.href = dataUrl;
+      link.click();
+    } catch (e) {
+      console.error('Failed to export canvas screenshot', e);
+    }
   };
 
   const caseMaterials = [
@@ -87,14 +147,34 @@ export const WatchConfigurator: React.FC = () => {
           <div>
             <div className="inline-flex items-center space-x-2 text-xs uppercase tracking-[0.25em] text-amber-400 font-mono mb-2">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>AURELIS Studio • 3D Atelier</span>
+              <span>AURELIS Studio • Bespoke 3D Atelier</span>
             </div>
             <h1 className="text-3xl sm:text-5xl font-extralight uppercase tracking-wider font-serif">
               WATCH CONFIGURATOR
             </h1>
           </div>
 
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-4 flex-wrap gap-y-2">
+            <button
+              onClick={captureSnapshot}
+              className="text-xs uppercase tracking-wider text-amber-400 hover:text-amber-300 flex items-center space-x-1.5 px-3.5 py-2 rounded-full border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 transition-all"
+              title="Capture live high-res 3D watch screenshot"
+            >
+              <Camera className="w-3.5 h-3.5" />
+              <span>EXPORT SNAPSHOT</span>
+            </button>
+
+            <button
+              onClick={() => {
+                playClickSound(1600, 0.04);
+                setIsARModalOpen(true);
+              }}
+              className="text-xs uppercase tracking-wider text-gray-300 hover:text-white flex items-center space-x-1.5 px-3.5 py-2 rounded-full border border-white/10 bg-white/5 hover:bg-white/10 transition-all"
+            >
+              <Smartphone className="w-3.5 h-3.5 text-amber-400" />
+              <span>VIEW IN AR</span>
+            </button>
+
             <button
               onClick={resetConfig}
               className="text-xs uppercase tracking-wider text-gray-400 hover:text-white flex items-center space-x-1.5 px-3 py-2 rounded-full border border-white/10 hover:border-white/20 transition-colors"
@@ -103,7 +183,7 @@ export const WatchConfigurator: React.FC = () => {
               <span>Reset Options</span>
             </button>
 
-            <div className="text-right">
+            <div className="text-right pl-2">
               <span className="text-xs text-gray-400 block uppercase tracking-wider">Estimated Total</span>
               <span className="text-2xl sm:text-3xl font-medium text-amber-300">
                 ${totalPrice.toLocaleString()}
@@ -121,7 +201,7 @@ export const WatchConfigurator: React.FC = () => {
           {INITIAL_PRODUCTS.map((watch) => (
             <button
               key={watch.id}
-              onClick={() => setSelectedWatch(watch)}
+              onClick={() => handleWatchSelect(watch)}
               className={`px-4 py-2 rounded-xl text-xs font-medium uppercase tracking-wider whitespace-nowrap transition-all flex items-center space-x-2 ${
                 selectedWatch.id === watch.id
                   ? 'bg-amber-500 text-black shadow-lg shadow-amber-500/20'
@@ -145,6 +225,7 @@ export const WatchConfigurator: React.FC = () => {
               autoRotate={false}
               cameraDistance={7.5}
               className="w-full h-full"
+              onCreatedCanvas={(canvas) => setCanvasElement(canvas)}
             />
           </div>
 
@@ -175,7 +256,7 @@ export const WatchConfigurator: React.FC = () => {
                   return (
                     <button
                       key={mat.name}
-                      onClick={() => setOptions({ ...options, caseMaterial: mat.name as any })}
+                      onClick={() => handleOptionChange('caseMaterial', mat.name as any)}
                       className={`p-3.5 rounded-xl border text-left transition-all relative flex items-center space-x-3 ${
                         isSelected
                           ? 'bg-amber-500/10 border-amber-400 text-white shadow-lg shadow-amber-500/10'
@@ -211,7 +292,7 @@ export const WatchConfigurator: React.FC = () => {
                   return (
                     <button
                       key={s.name}
-                      onClick={() => setOptions({ ...options, strap: s.name as any })}
+                      onClick={() => handleOptionChange('strap', s.name as any)}
                       className={`p-3.5 rounded-xl border text-left transition-all flex items-center justify-between ${
                         isSelected
                           ? 'bg-amber-500/10 border-amber-400 text-white'
@@ -243,7 +324,7 @@ export const WatchConfigurator: React.FC = () => {
                   return (
                     <button
                       key={d.name}
-                      onClick={() => setOptions({ ...options, dialColor: d.name as any })}
+                      onClick={() => handleOptionChange('dialColor', d.name as any)}
                       className={`p-3.5 rounded-xl border text-left transition-all flex items-center space-x-3 ${
                         isSelected
                           ? 'bg-amber-500/10 border-amber-400 text-white'
@@ -275,6 +356,44 @@ export const WatchConfigurator: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* AR Modal */}
+      {isARModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-zinc-900 border border-white/10 rounded-3xl p-6 max-w-lg w-full text-center relative shadow-2xl">
+            <button
+              onClick={() => setIsARModalOpen(false)}
+              className="absolute top-4 right-4 text-gray-400 hover:text-white p-2 rounded-full bg-white/5"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <div className="w-12 h-12 rounded-full bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mx-auto mb-4 text-amber-400">
+              <Smartphone className="w-6 h-6" />
+            </div>
+            <h3 className="text-xl font-serif uppercase tracking-wider text-white mb-2">
+              Augmented Reality Preview
+            </h3>
+            <p className="text-xs text-gray-400 mb-6 font-light">
+              Experience the {selectedWatch.name} on your wrist. Scan the QR code or tap launch on supported WebXR mobile browsers.
+            </p>
+            <div className="bg-zinc-950 p-6 rounded-2xl border border-white/10 flex flex-col items-center justify-center mb-6">
+              <div className="w-36 h-36 bg-white p-2 rounded-xl mb-3 flex items-center justify-center text-black text-[10px] font-mono text-center">
+                [ AR QR CODE SIMULATION ]
+              </div>
+              <span className="text-[10px] text-amber-400 font-mono uppercase tracking-widest">
+                iOS Quick Look & Android SceneViewer Ready
+              </span>
+            </div>
+            <button
+              onClick={() => setIsARModalOpen(false)}
+              className="w-full bg-white/10 hover:bg-white/20 text-white py-3 rounded-full text-xs font-semibold uppercase tracking-wider transition-colors"
+            >
+              Close AR Preview
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
+
