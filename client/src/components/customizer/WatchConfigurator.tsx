@@ -39,7 +39,9 @@ export const WatchConfigurator: React.FC = () => {
   const [selectedWatch, setSelectedWatch] = useState<WatchProduct>(INITIAL_PRODUCTS[0]);
   const [canvasElement, setCanvasElement] = useState<HTMLCanvasElement | null>(null);
   const [isARModalOpen, setIsARModalOpen] = useState(false);
-  const [snapshotDataUrl, setSnapshotDataUrl] = useState<string | null>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const [exporting, setExporting] = useState(false);
+  const [snapshotError, setSnapshotError] = useState('');
 
   const [options, setOptions] = useState<CustomizationOptions>({
     caseMaterial: 'Stainless Steel',
@@ -102,19 +104,45 @@ export const WatchConfigurator: React.FC = () => {
     });
   };
 
-  // Live 3D Screenshot Export feature
-  const captureSnapshot = () => {
+  const captureSnapshot = async () => {
     playClickSound(2200, 0.08);
-    if (!canvasElement) return;
+    setSnapshotError('');
+    setExporting(true);
     try {
-      const dataUrl = canvasElement.toDataURL('image/png');
-      setSnapshotDataUrl(dataUrl);
+      let canvas = canvasElement;
+      if (!canvas) {
+        const preview = stage.current?.querySelector<SVGSVGElement>('svg[role="img"]');
+        if (!preview) {
+          setSnapshotError('The preview is still loading. Try again in a moment.');
+          return;
+        }
+        // Serialize a copy so export dimensions never resize the visible preview.
+        const copy = preview.cloneNode(true) as SVGSVGElement;
+        const { width, height } = preview.viewBox.baseVal;
+        copy.setAttribute('width', String(width * 3));
+        copy.setAttribute('height', String(height * 3));
+        const image = new Image();
+        const svg = new XMLSerializer().serializeToString(copy);
+        image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        await image.decode();
+        canvas = document.createElement('canvas');
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+        const context = canvas.getContext('2d');
+        if (!context) throw new Error('Canvas unavailable');
+        context.drawImage(image, 0, 0);
+      }
+      const dataUrl = canvas.toDataURL('image/png');
+      if (!dataUrl.startsWith('data:image/png')) throw new Error('Empty snapshot');
       const link = document.createElement('a');
       link.download = `AURELIS-${selectedWatch.slug}-custom.png`;
       link.href = dataUrl;
       link.click();
     } catch (e) {
-      console.error('Failed to export canvas screenshot', e);
+      console.error('Snapshot export failed', e);
+      setSnapshotError('Could not export the watch. Please try again.');
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -157,11 +185,12 @@ export const WatchConfigurator: React.FC = () => {
           <div className="flex items-center space-x-4 flex-wrap gap-y-2">
             <button
               onClick={captureSnapshot}
+              disabled={exporting}
               className="text-xs uppercase tracking-wider text-amber-400 hover:text-amber-300 flex items-center space-x-1.5 px-3.5 py-2 rounded-full border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 transition-all"
-              title="Capture live high-res 3D watch screenshot"
+              title="Download a PNG of the current watch"
             >
               <Camera className="w-3.5 h-3.5" />
-              <span>EXPORT SNAPSHOT</span>
+              <span>{exporting ? 'EXPORTING…' : 'EXPORT SNAPSHOT'}</span>
             </button>
 
             <button
@@ -216,7 +245,8 @@ export const WatchConfigurator: React.FC = () => {
         {/* Main Grid: Left 3D Canvas, Right Control Options */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* 3D Interactive Canvas Stage */}
-          <div className="lg:col-span-7 bg-zinc-900/60 rounded-3xl border border-white/10 p-6 h-[480px] sm:h-[580px] relative overflow-hidden backdrop-blur-xl flex items-center justify-center">
+          <div ref={stage} className="lg:col-span-7 bg-zinc-900/60 rounded-3xl border border-white/10 p-6 h-[480px] sm:h-[580px] relative overflow-hidden backdrop-blur-xl flex items-center justify-center">
+            {snapshotError && <p role="alert" className="absolute top-3 z-10 text-sm text-amber-300">{snapshotError}</p>}
             <WatchViewer
               caseMaterial={options.caseMaterial}
               strapType={options.strap}
