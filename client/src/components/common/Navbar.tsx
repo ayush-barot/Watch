@@ -21,10 +21,8 @@ export const Navbar: React.FC<{ onOpenSearch?: () => void }> = ({ onOpenSearch }
 
   const navLinks = [
     { name: 'Collection', path: '/shop' },
-    { name: 'Watches', path: '/shop' },
     { name: '3D Customizer', path: '/customizer' },
     { name: 'Our Story', path: '/story' },
-    { name: 'Craftsmanship', path: '/story' }
   ];
 
   return (
@@ -33,7 +31,7 @@ export const Navbar: React.FC<{ onOpenSearch?: () => void }> = ({ onOpenSearch }
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
           scrolled
             ? 'bg-black/80 backdrop-blur-xl border-b border-white/10 py-4 shadow-2xl'
-            : 'bg-gradient-to-b from-black/90 via-black/40 to-transparent py-6'
+            : 'bg-black/95 border-b border-white/10 py-5'
         }`}
       >
         <div className="max-w-7xl mx-auto px-6 sm:px-8 flex items-center justify-between">

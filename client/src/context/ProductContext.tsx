@@ -1,3 +1,4 @@
+import { collection } from '../data/collection';
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { WatchProduct } from '../types';
 import { INITIAL_PRODUCTS } from '../data/initialProducts';
@@ -15,7 +16,7 @@ interface ProductContextType {
 const ProductContext = createContext<ProductContextType | undefined>(undefined);
 
 export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [products, setProducts] = useState<WatchProduct[]>(INITIAL_PRODUCTS);
+  const [products, setProducts] = useState<WatchProduct[]>(() => import.meta.env.MODE === "showcase" ? collection(INITIAL_PRODUCTS) : INITIAL_PRODUCTS);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 

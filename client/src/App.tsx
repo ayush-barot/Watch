@@ -40,7 +40,7 @@ const PageFallback = () => (
 export const AppContent: React.FC = () => {
   const navigate = useNavigate();
   const demo = import.meta.env.MODE === 'showcase';
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!demo);
 
   if (loading) {
     return <LoadingScreen onComplete={() => setLoading(false)} />;

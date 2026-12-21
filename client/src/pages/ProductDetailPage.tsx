@@ -66,18 +66,18 @@ export const ProductDetailPage: React.FC = () => {
           {/* Left Column: 3D Interactive Stage + Photo Gallery */}
           <div className="lg:col-span-7 space-y-6">
             <div className="bg-zinc-900/60 rounded-3xl border border-white/10 p-6 h-[480px] sm:h-[580px] relative overflow-hidden backdrop-blur-xl flex items-center justify-center shadow-2xl">
-              <WatchViewer
+              {import.meta.env.MODE==='showcase' ? <img className="w-full h-full object-contain" src={watch.images[activeImageIndex]||watch.images[0]} alt={watch.name}/> : <WatchViewer
                 caseMaterial={caseMaterial}
                 dialColor={dialColor}
                 interactive={true}
                 autoRotate={true}
                 cameraDistance={7.5}
                 className="w-full h-full"
-              />
+              />}
             </div>
 
             {/* Photo Gallery Thumbnails */}
-            {watch.images.length > 0 && (
+            {watch.images.length > 1 && (
               <div className="flex items-center space-x-4">
                 {watch.images.map((img, idx) => (
                   <button

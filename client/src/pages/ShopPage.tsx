@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router-dom';
 import React, { useState, useMemo } from 'react';
 import { Search, SlidersHorizontal, ArrowUpDown, X } from 'lucide-react';
 import { useProducts } from '../context/ProductContext';
@@ -8,10 +9,11 @@ import { WatchProduct } from '../types';
 export const ShopPage: React.FC = () => {
   const { products } = useProducts();
 
+  const {search,hash}=useLocation();
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [selectedCategory, setSelectedCategory] = useState<string>(new URLSearchParams(search).get('category') || 'All');
   const [selectedMaterial, setSelectedMaterial] = useState<string>('All');
-  const [maxPrice, setMaxPrice] = useState<number>(5000);
+  const [maxPrice, setMaxPrice] = useState<number>(6000);
   const [sortBy, setSortBy] = useState<'featured' | 'price-low' | 'price-high' | 'bestseller'>('featured');
   const [selectedWatch, setSelectedWatch] = useState<WatchProduct | null>(null);
 
@@ -24,7 +26,7 @@ export const ShopPage: React.FC = () => {
       .filter((product) => {
         const matchesSearch =
           product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          product.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          [product.description,product.specifications.movement,...product.materials].join(' ').toLowerCase().includes(searchQuery.toLowerCase()) ||
           product.category.toLowerCase().includes(searchQuery.toLowerCase());
 
         const matchesCategory =
@@ -58,7 +60,7 @@ export const ShopPage: React.FC = () => {
             HOROLOGY COLLECTION
           </h1>
           <p className="text-sm text-gray-400 font-light mt-2 max-w-xl">
-            Explore our masterfully crafted automatic watches. Every model is automatically indexed from our centralized horology data system.
+            Explore the collection by movement, case material and price.
           </p>
         </div>
 
@@ -69,7 +71,7 @@ export const ShopPage: React.FC = () => {
             <div className="relative md:col-span-2">
               <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
-                type="text"
+                type="text" id="search" autoFocus={hash==="#search"}
                 placeholder="Search watches by name, movement, material..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -143,7 +145,7 @@ export const ShopPage: React.FC = () => {
               <input
                 type="range"
                 min={1500}
-                max={5000}
+                max={6000}
                 step={100}
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(Number(e.target.value))}
@@ -162,7 +164,7 @@ export const ShopPage: React.FC = () => {
                 setSearchQuery('');
                 setSelectedCategory('All');
                 setSelectedMaterial('All');
-                setMaxPrice(5000);
+                setMaxPrice(6000);
               }}
               className="text-amber-400 hover:underline uppercase tracking-wider"
             >

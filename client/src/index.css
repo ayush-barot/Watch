@@ -46,3 +46,5 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+@theme { --color-amber-500:#dfbd87; --color-amber-400:#e2c598; --color-amber-300:#efd7b0; --color-black:#080e19; --color-zinc-900:#121d2d; --color-zinc-950:#0c1421; --color-zinc-800:#202e42; }
