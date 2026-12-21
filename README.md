@@ -1,15 +1,30 @@
-# AURELIS · 3D watch configurator
+# AURELIS · Watch storefront and 3D configurator
 
-A watch storefront where shoppers can compare designs, customize a watch in 3D and download a PNG of their configuration. The React client renders the model in the browser and the Express API connects to MongoDB.
+[Live demo](https://aurelis-watch-studio.vercel.app/) · [Browse all 30 watches](https://aurelis-watch-studio.vercel.app/shop) · [Customize a watch](https://aurelis-watch-studio.vercel.app/customizer)
+
+Explore five collections in a midnight navy and champagne gold storefront. Compare illustrated watches by material and price, save favorites, or build a custom watch and see the price change as you select components.
+
+The public demo uses a local catalog. Checkout shows an order preview without collecting payment or placing an order. Browsers without WebGL 2 get a 2D watch preview.
+
+## Run the public demo locally
+
+Use Node.js 22.12+ with npm. The showcase build runs without the API or MongoDB.
+
+```sh
+cd client
+npm ci
+npm run build -- --mode showcase
+npm run preview
+```
 
 ## Try the configurator
 
 1. Browse `/shop` or go directly to `/customizer`.
 2. Choose a case material, dial color and strap. Compare the preview and price as you change options.
-3. Download a snapshot. The exported file follows the pattern `AURELIS-<slug>-custom.png`.
+3. In 3D mode, download a snapshot. The exported file follows the pattern `AURELIS-<slug>-custom.png`.
 4. Add the configuration to the cart and review the selected materials.
 
-## Run locally
+## Run the full stack locally
 
 Use Node.js 22.12+ with npm, a WebGL-capable browser and a local MongoDB instance. Start each terminal at the repository root.
 
@@ -39,6 +54,8 @@ Open the URL printed by Vite. Keep the API on port 5000 for local development. T
 
 | Area | Implementation |
 | --- | --- |
+| Showcase catalog and illustrations | [Collection](client/src/data/collection.ts) |
+| Homepage and carousel | [HomePage](client/src/pages/HomePage.tsx) |
 | Options, pricing and PNG export | [WatchConfigurator](client/src/components/customizer/WatchConfigurator.tsx) |
 | Scene and camera | [WatchViewer](client/src/components/3d/WatchViewer.tsx) |
 | Watch geometry and materials | [WatchModel](client/src/components/3d/WatchModel.tsx) |
