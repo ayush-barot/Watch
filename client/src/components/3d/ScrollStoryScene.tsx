@@ -1,3 +1,4 @@
+import { supports3D, Preview } from './Preview';
 import React, { useEffect, useRef, useState, memo } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { PerspectiveCamera, ContactShadows } from '@react-three/drei';
@@ -122,7 +123,7 @@ export const ScrollStoryScene: React.FC = memo(() => {
       {/* Sticky 3D Canvas Viewport */}
       <div className="sticky top-0 w-full h-screen overflow-hidden flex items-center justify-center">
         <div className="absolute inset-0 z-0">
-          <Canvas
+          {supports3D ? <Canvas
             dpr={[1, 1.5]}
             shadows
             gl={{
@@ -147,7 +148,7 @@ export const ScrollStoryScene: React.FC = memo(() => {
             <AnimatedStoryWatch progressRef={progressRef} />
 
             <ContactShadows position={[0, -2.0, 0]} opacity={0.6} scale={10} blur={2.5} far={5} resolution={512} />
-          </Canvas>
+          </Canvas> : <Preview dialColor="Midnight Blue" />}
         </div>
 
         {/* Dynamic Story Text Overlay */}

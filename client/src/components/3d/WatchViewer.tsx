@@ -1,3 +1,4 @@
+import { supports3D, Preview } from './Preview';
 import React, { Suspense, memo } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, PerspectiveCamera, ContactShadows } from '@react-three/drei';
@@ -44,7 +45,7 @@ export const WatchViewer: React.FC<WatchViewerProps> = memo(({
 }) => {
   return (
     <div className={`relative ${className}`}>
-      <Canvas
+      {supports3D ? <Canvas
         dpr={[1, 1.5]} // Cap Device Pixel Ratio to prevent lag on 4K/Retina displays
         shadows={false} // Use soft ContactShadows for max 60FPS performance
         gl={{
@@ -96,7 +97,7 @@ export const WatchViewer: React.FC<WatchViewerProps> = memo(({
           />
         </Suspense>
 
-        {interactive && (
+        {supports3D && interactive && (
           <OrbitControls
             enablePan={false}
             enableZoom={enableZoom}
@@ -107,7 +108,7 @@ export const WatchViewer: React.FC<WatchViewerProps> = memo(({
             dampingFactor={0.05}
           />
         )}
-      </Canvas>
+      </Canvas> : <Preview caseMaterial={caseMaterial} dialColor={dialColor} strapType={strapType} />}
 
       {/* Interactive Helper Overlay Badge */}
       {interactive && (

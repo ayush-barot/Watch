@@ -1,3 +1,4 @@
+import { supports3D, Preview } from './Preview';
 import React, { useRef, memo } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { PerspectiveCamera, ContactShadows } from '@react-three/drei';
@@ -55,7 +56,7 @@ FloatingHeroWatch.displayName = 'FloatingHeroWatch';
 export const HeroWatchScene: React.FC = memo(() => {
   return (
     <div className="w-full h-full relative pointer-events-auto">
-      <Canvas
+      {supports3D ? <Canvas
         dpr={[1, 1.5]} // Cap DPI to 1.5x max for ultra-smooth 60 FPS
         shadows
         gl={{
@@ -93,7 +94,7 @@ export const HeroWatchScene: React.FC = memo(() => {
           far={5}
           resolution={512}
         />
-      </Canvas>
+      </Canvas> : <Preview caseMaterial="Rose Gold" />}
     </div>
   );
 });
