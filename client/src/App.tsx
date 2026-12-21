@@ -1,3 +1,5 @@
+import { DemoReview } from './pages/DemoReview';
+import { Navigate, useNavigate } from 'react-router-dom';
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
@@ -36,6 +38,8 @@ const PageFallback = () => (
 );
 
 export const AppContent: React.FC = () => {
+  const navigate = useNavigate();
+  const demo = import.meta.env.MODE === 'showcase';
   const [loading, setLoading] = useState(true);
 
   if (loading) {
@@ -45,7 +49,7 @@ export const AppContent: React.FC = () => {
   return (
     <div className="min-h-screen bg-black text-white flex flex-col justify-between selection:bg-amber-500 selection:text-black">
       <ScrollToTop />
-      <Navbar />
+      <Navbar onOpenSearch={() => navigate('/shop#search')} />
 
       <main className="flex-1">
         <Suspense fallback={<PageFallback />}>
@@ -55,9 +59,10 @@ export const AppContent: React.FC = () => {
             <Route path="/product/:slug" element={<ProductDetailPage />} />
             <Route path="/customizer" element={<CustomizerPage />} />
             <Route path="/wishlist" element={<WishlistPage />} />
-            <Route path="/checkout" element={<CheckoutPage />} />
+            <Route path="/checkout" element={demo ? <DemoReview /> : <CheckoutPage />} />
             <Route path="/story" element={<StoryPage />} />
-            <Route path="/admin" element={<AdminPage />} />
+            <Route path="/admin" element={demo ? <Navigate to="/shop" replace /> : <AdminPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
       </main>

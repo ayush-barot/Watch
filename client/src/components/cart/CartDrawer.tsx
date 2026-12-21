@@ -153,7 +153,7 @@ export const CartDrawer: React.FC = () => {
                 onClick={closeCart}
                 className="w-full bg-amber-500 hover:bg-amber-400 text-black py-4 rounded-full text-xs font-semibold uppercase tracking-widest flex items-center justify-center space-x-2 transition-all transform hover:scale-[1.02]"
               >
-                <span>Proceed to Checkout</span>
+                <span>{import.meta.env.MODE === 'showcase' ? 'Review demo order' : 'Proceed to Checkout'}</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>

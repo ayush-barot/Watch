@@ -20,6 +20,10 @@ export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [error, setError] = useState<string | null>(null);
 
   const fetchProducts = async () => {
+    if (import.meta.env.MODE === 'showcase') {
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       const res = await fetch('http://localhost:5000/api/products');

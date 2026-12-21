@@ -55,7 +55,12 @@ export const Footer: React.FC = () => {
             </ul>
           </div>
 
-          {/* Newsletter Column */}
+          {import.meta.env.MODE === 'showcase' ? (
+            <div><h4 className="text-xs uppercase tracking-widest text-amber-300 mb-4">Portfolio demo</h4>
+              <p className="text-sm text-gray-400">Designed for exploration. No orders or payments are processed.</p>
+              <a className="inline-block mt-4 text-sm hover:text-amber-300" href="https://aayush-barot-portfolio.netlify.app/">More work by Aayush Barot ↗</a>
+            </div>
+          ) : (
           <div>
             <h4 className="text-xs uppercase tracking-[0.2em] font-semibold text-white mb-6">
               The Private Journal
@@ -76,7 +81,7 @@ export const Footer: React.FC = () => {
                 <ArrowRight className="w-4 h-4" />
               </button>
             </form>
-          </div>
+          </div>)}
         </div>
 
         {/* Bottom Bar */}
