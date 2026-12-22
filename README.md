@@ -21,8 +21,12 @@ npm run preview
 
 1. Browse `/shop` or go directly to `/customizer`.
 2. Choose a case material, dial color and strap. Compare the preview and price as you change options.
-3. In 3D mode, download a snapshot. The exported file follows the pattern `AURELIS-<slug>-custom.png`.
+3. Select **Export snapshot** in the 3D viewer or the 2D fallback to download a PNG. The exported file follows the pattern `AURELIS-<slug>-custom.png`.
 4. Add the configuration to the cart and review the selected materials.
+
+### Check the 2D export
+
+In a browser without WebGL 2, choose a distinctive strap and dial combination. Export the snapshot and open the PNG. Check that the colors match the preview and the visible watch stays the same size during export. The [export handler](client/src/components/customizer/WatchConfigurator.tsx#L107) renders a scaled copy of the SVG for this path.
 
 ## Run the full stack locally
 
